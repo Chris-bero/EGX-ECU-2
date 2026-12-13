@@ -331,6 +331,98 @@
         color: var(--muted);
       }
 
+      /* Comprehensive Analysis Cross-Matrix */
+      .matrix-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      @media (min-width: 640px) {
+        .matrix-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .matrix-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 14px;
+        }
+      }
+
+      .matrix-card {
+        text-align: left;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      }
+
+      .matrix-card:hover {
+        border-color: #cbd5e1;
+      }
+
+      .matrix-card.active-eligible {
+        border-color: var(--emerald);
+        box-shadow: 0 0 0 2px rgba(13, 92, 70, 0.18);
+        background: rgba(13, 92, 70, 0.03);
+      }
+
+      .matrix-card.active-quiz_no_scan {
+        border-color: #d97706;
+        box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+        background: rgba(254, 243, 199, 0.45);
+      }
+
+      .matrix-card.active-scanned_no_quiz {
+        border-color: var(--navy);
+        box-shadow: 0 0 0 2px rgba(10, 37, 64, 0.18);
+        background: rgba(10, 37, 64, 0.03);
+      }
+
+      .matrix-card.active-neither {
+        border-color: #64748b;
+        box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.2);
+        background: #f8fafc;
+      }
+
+      .diag-box {
+        border-radius: var(--radius);
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .diag-box.warn {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #78350f;
+      }
+
+      .diag-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .diag-item {
+        background: #fff;
+        border: 1px solid #fde68a;
+        border-radius: 10px;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+      }
+
       /* Section Tabs */
       .nav-tabs {
         display: flex;
@@ -773,6 +865,7 @@
         <!-- NAVIGATION TABS -->
         <nav class="nav-tabs" aria-label="Dashboard Sections">
           <button type="button" class="tab-btn active" data-tab="analytics">Performance &amp; Analytics</button>
+          <button type="button" class="tab-btn" data-tab="comprehensive">Comprehensive Analysis</button>
           <button type="button" class="tab-btn" data-tab="students">Students &amp; Eligibility</button>
           <button type="button" class="tab-btn" data-tab="controls">Quiz Control &amp; 10-Question Editor</button>
           <button type="button" class="tab-btn" data-tab="sync">Power App Scan Sync</button>
@@ -841,6 +934,51 @@
               </div>
             </div>
             <div id="question-analytics-grid" class="grid-2"></div>
+          </div>
+        </section>
+
+        <!-- TAB 1B: COMPREHENSIVE ANALYSIS -->
+        <section id="tab-comprehensive" class="hidden">
+          <div id="comp-matrix-grid" class="matrix-grid" aria-label="Cross-Matrix Breakdown"></div>
+          <div id="comp-unmatched-box"></div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div style="flex: 1; min-width: 240px;">
+                <input
+                  id="comp-search"
+                  type="text"
+                  class="input"
+                  placeholder="Search by Student ID, Full Name, or Email..."
+                />
+              </div>
+              <button id="comp-export-btn" type="button" class="btn btn-primary">Download Filtered CSV</button>
+            </div>
+
+            <div class="toolbar" style="margin-bottom: 12px;">
+              <div id="comp-filter-bar" class="filter-bar"></div>
+              <span id="comp-shown-count" class="mono" style="font-size: 12px; color: var(--muted);">0 shown</span>
+            </div>
+
+            <div class="table-wrap desktop-table-only">
+              <table>
+                <thead>
+                  <tr>
+                    <th>StudentID</th>
+                    <th>Full Name</th>
+                    <th>University Email</th>
+                    <th>Level</th>
+                    <th>Major</th>
+                    <th class="num-col">Scan Count</th>
+                    <th>Quiz Status</th>
+                    <th>Eligibility</th>
+                  </tr>
+                </thead>
+                <tbody id="comp-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="comp-mobile-list" class="mobile-cards"></div>
           </div>
         </section>
 
@@ -1020,6 +1158,8 @@
           enriched: [],
           filter: "all",
           search: "",
+          compSegment: "all",
+          compSearch: "",
           activeTab: "analytics"
         };
 
@@ -1038,6 +1178,8 @@
         const studentSearchInput = document.getElementById("student-search");
         const exportEligibleBtn = document.getElementById("export-eligible-btn");
         const exportFullBtn = document.getElementById("export-full-btn");
+        const compSearchInput = document.getElementById("comp-search");
+        const compExportBtn = document.getElementById("comp-export-btn");
 
         const openTimeInput = document.getElementById("open-time-input");
         const btnModeOpen = document.getElementById("btn-mode-open");
@@ -1229,6 +1371,7 @@
         function renderAll() {
           renderKPIs();
           renderAnalytics();
+          renderComprehensiveAnalysis();
           renderStudents();
           renderQuizControl();
           renderQuestionsEditor();
@@ -1429,6 +1572,278 @@
               `;
             })
             .join("");
+        }
+
+        function getStudentMatrixSegment(s) {
+          const hasScan = s.scanCount >= 1;
+          const hasQuiz = Boolean(s.quizCompleted);
+          if (hasScan && hasQuiz) return "eligible";
+          if (!hasScan && hasQuiz) return "quiz_no_scan";
+          if (hasScan && !hasQuiz) return "scanned_no_quiz";
+          return "neither";
+        }
+
+        function getMatrixLabel(seg) {
+          if (seg === "eligible") return "Eligible";
+          if (seg === "quiz_no_scan") return "Quiz Done, No Scan";
+          if (seg === "scanned_no_quiz") return "Scanned Only";
+          return "Neither";
+        }
+
+        function getFilteredComprehensiveStudents() {
+          const q = state.compSearch.trim().toLowerCase();
+          return state.enriched.filter((s) => {
+            const seg = getStudentMatrixSegment(s);
+            if (state.compSegment !== "all" && seg !== state.compSegment) return false;
+            if (!q) return true;
+            return (
+              s.studentId.toLowerCase().includes(q) ||
+              s.fullName.toLowerCase().includes(q) ||
+              (s.email || "").toLowerCase().includes(q) ||
+              (s.major || "").toLowerCase().includes(q)
+            );
+          });
+        }
+
+        function renderComprehensiveAnalysis() {
+          const counts = {
+            all: state.enriched.length,
+            eligible: 0,
+            quiz_no_scan: 0,
+            scanned_no_quiz: 0,
+            neither: 0
+          };
+          const registeredIds = new Set();
+          for (const s of state.enriched) {
+            registeredIds.add(s.studentId);
+            counts[getStudentMatrixSegment(s)] += 1;
+          }
+
+          const unmatchedMap = new Map();
+          for (const sc of state.scans) {
+            if (registeredIds.has(sc.studentId)) continue;
+            const prev = unmatchedMap.get(sc.studentId);
+            if (!prev) {
+              unmatchedMap.set(sc.studentId, {
+                studentId: sc.studentId,
+                count: 1,
+                source: sc.source || "PowerApp"
+              });
+            } else {
+              prev.count += 1;
+            }
+          }
+          const unmatchedScans = Array.from(unmatchedMap.values()).sort((a, b) =>
+            a.studentId.localeCompare(b.studentId)
+          );
+
+          const pct = (val) => (counts.all > 0 ? Math.round((val / counts.all) * 100) : 0);
+
+          const cards = [
+            {
+              key: "eligible",
+              title: "Eligible (Scan >= 1 & Quiz Done)",
+              sub: "Cleared for certificate issuance",
+              count: counts.eligible,
+              color: "var(--emerald)"
+            },
+            {
+              key: "quiz_no_scan",
+              title: "Quiz Done, No Scan (Scan == 0 & Quiz Done)",
+              sub: "Completed questionnaire without recorded scan",
+              count: counts.quiz_no_scan,
+              color: "#b45309"
+            },
+            {
+              key: "scanned_no_quiz",
+              title: "Scanned Only (Scan >= 1 & Quiz Not Done)",
+              sub: "Scanned at entrance, quiz not submitted yet",
+              count: counts.scanned_no_quiz,
+              color: "var(--navy)"
+            },
+            {
+              key: "neither",
+              title: "Neither (Scan == 0 & Quiz Not Done)",
+              sub: "Registered with no scan and no quiz response",
+              count: counts.neither,
+              color: "var(--muted)"
+            }
+          ];
+
+          document.getElementById("comp-matrix-grid").innerHTML = cards
+            .map((c) => {
+              const activeClass = state.compSegment === c.key ? " active-" + c.key : "";
+              return `
+                <button type="button" class="matrix-card${activeClass}" data-comp-card="${c.key}">
+                  <p style="margin:0; font-size:12px; font-weight:700; color:var(--navy); line-height:1.35;">${escapeHtml(c.title)}</p>
+                  <p class="mono" style="margin:8px 0 4px; font-size:28px; font-weight:800; color:${c.color};">${c.count}</p>
+                  <p class="mono" style="margin:0; font-size:12px; font-weight:600; color:var(--muted);">${pct(c.count)}% of registered</p>
+                  <p style="margin:6px 0 0; font-size:12px; color:var(--muted); line-height:1.4;">${escapeHtml(c.sub)}</p>
+                </button>
+              `;
+            })
+            .join("");
+
+          const unmatchedBox = document.getElementById("comp-unmatched-box");
+          if (unmatchedScans.length > 0) {
+            unmatchedBox.innerHTML = `
+              <div class="diag-box warn">
+                <p style="margin:0; font-size:13px; font-weight:800;">
+                  Unmatched Attendance Scan IDs (${unmatchedScans.length} ID${unmatchedScans.length === 1 ? "" : "s"} not in Students roster)
+                </p>
+                <p style="margin:4px 0 0; font-size:12px; line-height:1.5;">
+                  These Student IDs exist in <span class="mono">Attendance_Scans</span> but were not found in the registered <span class="mono">Students</span> sheet:
+                </p>
+                <div class="diag-grid">
+                  ${unmatchedScans
+                    .map(
+                      (u) => `
+                    <div class="diag-item">
+                      <span class="mono" style="font-weight:700; color:var(--navy);">${escapeHtml(u.studentId)}</span>
+                      <span class="mono" style="color:#92400e;">${u.count} scan${u.count === 1 ? "" : "s"} · ${escapeHtml(u.source)}</span>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+              </div>
+            `;
+          } else {
+            unmatchedBox.innerHTML = `
+              <div class="diag-box" style="font-size:13px; color:var(--muted);">
+                All <strong class="mono" style="color:var(--navy);">${state.scans.length}</strong> recorded scan event${state.scans.length === 1 ? "" : "s"} match registered rows in the <span class="mono" style="color:var(--navy);">Students</span> sheet.
+              </div>
+            `;
+          }
+
+          const filterDefs = [
+            { key: "all", label: "All Registered", count: counts.all },
+            { key: "eligible", label: "Eligible", count: counts.eligible },
+            { key: "quiz_no_scan", label: "Quiz Done, No Scan", count: counts.quiz_no_scan },
+            { key: "scanned_no_quiz", label: "Scanned Only", count: counts.scanned_no_quiz },
+            { key: "neither", label: "Neither", count: counts.neither }
+          ];
+
+          document.getElementById("comp-filter-bar").innerHTML = filterDefs
+            .map(
+              (f) => `
+              <button type="button" class="filter-btn comp-filter-btn ${state.compSegment === f.key ? "active" : ""}" data-comp-filter="${f.key}">
+                ${escapeHtml(f.label)} (${f.count})
+              </button>
+            `
+            )
+            .join("");
+
+          const list = getFilteredComprehensiveStudents();
+          document.getElementById("comp-shown-count").textContent =
+            "Showing " + list.length + " of " + state.enriched.length + " students";
+          compExportBtn.disabled = list.length === 0;
+
+          const tbody = document.getElementById("comp-table-body");
+          const mobileList = document.getElementById("comp-mobile-list");
+
+          if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--muted);">No students match the selected matrix segment and search query.</td></tr>`;
+            mobileList.innerHTML = `<div class="mobile-student-card" style="text-align:center; color:var(--muted);">No students match the selected matrix segment and search query.</div>`;
+            return;
+          }
+
+          const segColor = (seg) => {
+            if (seg === "eligible") return "color: var(--emerald); font-weight: 700;";
+            if (seg === "quiz_no_scan") return "color: #b45309; font-weight: 700;";
+            if (seg === "scanned_no_quiz") return "color: var(--navy); font-weight: 700;";
+            return "color: #94a3b8; font-weight: 600;";
+          };
+
+          tbody.innerHTML = list
+            .map((s) => {
+              const seg = getStudentMatrixSegment(s);
+              const lvl = s.level && s.level !== "-" ? "Level " + s.level : "—";
+              return `
+                <tr>
+                  <td class="mono" style="font-weight:700;">${escapeHtml(s.studentId)}</td>
+                  <td style="font-weight:600;">${escapeHtml(s.fullName)}</td>
+                  <td class="mono" style="font-size:12px; color:var(--muted);">${escapeHtml(s.email || "—")}</td>
+                  <td style="font-size:12px; white-space:nowrap;">${escapeHtml(lvl)}</td>
+                  <td style="font-size:12px; color:var(--muted);">${escapeHtml(s.major)}</td>
+                  <td class="num-col mono" style="font-weight:700;">${s.scanCount}</td>
+                  <td class="${s.quizCompleted ? "status-yes" : "status-no"}">${s.quizCompleted ? "Completed" : "Pending"}</td>
+                  <td style="font-size:12px; white-space:nowrap; ${segColor(seg)}">${escapeHtml(getMatrixLabel(seg))}</td>
+                </tr>
+              `;
+            })
+            .join("");
+
+          mobileList.innerHTML = list
+            .map((s) => {
+              const seg = getStudentMatrixSegment(s);
+              const lvl = s.level && s.level !== "-" ? "Level " + s.level : "N/A";
+              return `
+                <div class="mobile-student-card">
+                  <div style="font-weight:700; font-size:14px;">${escapeHtml(s.fullName)}</div>
+                  <div class="mono" style="font-size:12px; color:var(--emerald); font-weight:700; margin-top:2px;">${escapeHtml(s.studentId)}</div>
+                  <div class="mono" style="font-size:11px; color:var(--muted); margin-top:2px; word-break:break-all;">${escapeHtml(s.email || "—")}</div>
+                  <div style="font-size:12px; color:var(--muted); margin-top:2px;">${escapeHtml(lvl)} · ${escapeHtml(s.major)}</div>
+                  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); margin-top:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
+                    <span>Scans: <strong class="mono" style="color:var(--navy);">${s.scanCount}</strong></span>
+                    <span>Quiz: <strong class="${s.quizCompleted ? "status-yes" : "status-no"}">${s.quizCompleted ? "Completed" : "Pending"}</strong></span>
+                    <span style="${segColor(seg)}">${escapeHtml(getMatrixLabel(seg))}</span>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        function exportFilteredComprehensiveCsv() {
+          const list = getFilteredComprehensiveStudents();
+          const headers = [
+            "StudentID",
+            "Full Name",
+            "University Email",
+            "Level",
+            "Major",
+            "Scan Count",
+            "Quiz Status",
+            "Eligibility"
+          ];
+          const esc = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+          const rows = [headers.map(esc).join(",")];
+
+          for (const s of list) {
+            const seg = getStudentMatrixSegment(s);
+            rows.push(
+              [
+                s.studentId,
+                s.fullName,
+                s.email,
+                s.level,
+                s.major,
+                String(s.scanCount),
+                s.quizCompleted ? "Completed" : "Pending",
+                getMatrixLabel(seg)
+              ]
+                .map(esc)
+                .join(",")
+            );
+          }
+
+          const slugs = {
+            all: "all-registered",
+            eligible: "eligible",
+            quiz_no_scan: "quiz-done-no-scan",
+            scanned_no_quiz: "scanned-only",
+            neither: "neither"
+          };
+          const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "ECU-EGX-Comprehensive-" + (slugs[state.compSegment] || "filtered") + ".csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
         function getFilteredStudents() {
@@ -1716,7 +2131,7 @@
             const tab = btn.getAttribute("data-tab");
             state.activeTab = tab;
             document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-            ["analytics", "students", "controls", "sync"].forEach((name) => {
+            ["analytics", "comprehensive", "students", "controls", "sync"].forEach((name) => {
               document.getElementById("tab-" + name).classList.toggle("hidden", name !== tab);
             });
           });
@@ -1727,12 +2142,35 @@
           renderStudents();
         });
 
-        document.querySelectorAll(".filter-btn").forEach((btn) => {
+        document.querySelectorAll("#tab-students .filter-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.filter = btn.getAttribute("data-filter");
-            document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            document.querySelectorAll("#tab-students .filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
             renderStudents();
           });
+        });
+
+        compSearchInput.addEventListener("input", () => {
+          state.compSearch = compSearchInput.value;
+          renderComprehensiveAnalysis();
+        });
+
+        compExportBtn.addEventListener("click", () => exportFilteredComprehensiveCsv());
+
+        document.addEventListener("click", (e) => {
+          const cardBtn = e.target.closest("[data-comp-card]");
+          if (cardBtn) {
+            const key = cardBtn.getAttribute("data-comp-card");
+            state.compSegment = state.compSegment === key ? "all" : key;
+            renderComprehensiveAnalysis();
+            return;
+          }
+          const compFilterBtn = e.target.closest("[data-comp-filter]");
+          if (compFilterBtn) {
+            state.compSegment = compFilterBtn.getAttribute("data-comp-filter");
+            renderComprehensiveAnalysis();
+            return;
+          }
         });
 
         document.addEventListener("click", (e) => {
