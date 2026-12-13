@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Organizer Control Dashboard — ECU EGX Seminar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #0a2540;
+        --navy-hover: #0e3357;
+        --emerald: #0d5c46;
+        --emerald-hover: #0a4937;
+        --gold: #c9a23f;
+        --crimson: #b91c1c;
+        --bg: #f5f7fa;
+        --surface: #ffffff;
+        --surface-alt: #f8fafc;
+        --border: #e2e8f0;
+        --text: #0a2540;
+        --muted: #64748b;
+        --radius: 16px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100dvh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* Buttons & Inputs */
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--emerald);
+        color: #fff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--emerald-hover);
+      }
+
+      .btn-navy {
+        background: var(--navy);
+        color: #fff;
+      }
+
+      .btn-navy:hover:not(:disabled) {
+        background: var(--navy-hover);
+      }
+
+      .btn-danger {
+        background: #991b1b;
+        color: #fff;
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: #7f1d1d;
+      }
+
+      .btn-outline {
+        background: var(--surface);
+        color: var(--navy);
+        border-color: var(--border);
+      }
+
+      .btn-outline:hover:not(:disabled) {
+        background: var(--surface-alt);
+      }
+
+      .input,
+      .select,
+      .textarea {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: var(--surface-alt);
+        color: var(--navy);
+        font-size: 14px;
+        padding: 11px 14px;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .input,
+      .select {
+        min-height: 44px;
+      }
+
+      .input:focus,
+      .select:focus,
+      .textarea:focus {
+        outline: none;
+        background: #fff;
+        border-color: var(--emerald);
+        box-shadow: 0 0 0 3px rgba(13, 92, 70, 0.14);
+      }
+
+      /* Login Screen */
+      .login-shell {
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 16px;
+      }
+
+      .login-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 12px 32px rgba(10, 37, 64, 0.08);
+      }
+
+      .accent-bar {
+        display: flex;
+        height: 6px;
+        width: 100%;
+      }
+
+      .accent-bar-gold {
+        width: 36%;
+        background: var(--gold);
+      }
+
+      .accent-bar-emerald {
+        width: 64%;
+        background: var(--emerald);
+      }
+
+      .login-header {
+        background: linear-gradient(145deg, #0a2540 0%, #092c2e 100%);
+        color: #fff;
+        padding: 24px;
+      }
+
+      .login-header .eyebrow {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        color: #e8cb7d;
+        letter-spacing: 0.03em;
+      }
+
+      .login-header h1 {
+        margin: 8px 0 4px;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .login-header p {
+        margin: 0;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .login-body {
+        padding: 24px;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--navy);
+      }
+
+      .alert {
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 12px;
+      }
+
+      .alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+      }
+
+      .alert-success {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+      }
+
+      /* Dashboard Shell */
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+
+      .topbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .brand-sub {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+
+      /* KPI Strip */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      @media (min-width: 900px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 16px;
+        }
+      }
+
+      .kpi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+      }
+
+      .kpi-label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .kpi-value {
+        margin: 8px 0 4px;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .kpi-value.emerald {
+        color: var(--emerald);
+      }
+
+      .kpi-sub {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Section Tabs */
+      .nav-tabs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        margin-bottom: 18px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .tab-btn {
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: #475569;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .tab-btn.active {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff;
+      }
+
+      /* Panels */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+
+      .card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #f1f5f9;
+        margin-bottom: 16px;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--navy);
+      }
+
+      .card-desc {
+        margin: 3px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* Grids */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      @media (min-width: 900px) {
+        .grid-2 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* Progress Bars */
+      .progress-row {
+        margin-bottom: 14px;
+      }
+
+      .progress-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 13px;
+        margin-bottom: 6px;
+      }
+
+      .progress-track {
+        height: 10px;
+        width: 100%;
+        background: #f1f5f9;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.25s ease;
+      }
+
+      /* Tables */
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: left;
+      }
+
+      th {
+        padding: 10px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-alt);
+      }
+
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+      }
+
+      tr:hover td {
+        background: #fafbfc;
+      }
+
+      .num-col {
+        text-align: right;
+      }
+
+      .status-yes {
+        color: var(--emerald);
+        font-weight: 700;
+      }
+
+      .status-no {
+        color: #94a3b8;
+        font-weight: 600;
+      }
+
+      /* Mobile Student Cards */
+      .mobile-cards {
+        display: grid;
+        gap: 10px;
+      }
+
+      .mobile-student-card {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        background: #fff;
+      }
+
+      @media (min-width: 768px) {
+        .mobile-cards {
+          display: none;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .desktop-table-only {
+          display: none;
+        }
+        .brand-sub {
+          display: none;
+        }
+      }
+
+      /* Filter Row */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .filter-bar {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .filter-btn {
+        min-height: 38px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid transparent;
+        background: #f1f5f9;
+        color: #475569;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .filter-btn.active {
+        background: var(--navy);
+        color: #fff;
+      }
+
+      /* Question Editor & Analytics Cards */
+      .q-box {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        background: var(--surface-alt);
+        margin-bottom: 12px;
+      }
+
+      .q-box-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      @media (min-width: 640px) {
+        .q-box-grid {
+          grid-template-columns: 3fr 1fr;
+        }
+      }
+
+      .text-list {
+        max-height: 180px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+        margin: 10px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .text-list li {
+        padding: 8px 12px;
+        font-size: 13px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .text-list li:last-child {
+        border-bottom: none;
+      }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(10, 37, 64, 0.58);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+      }
+
+      @media (min-width: 640px) {
+        .modal-backdrop {
+          align-items: center;
+          padding: 16px;
+        }
+      }
+
+      .modal-panel {
+        width: 100%;
+        max-width: 680px;
+        max-height: 90dvh;
+        background: #fff;
+        border-radius: 22px 22px 0 0;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      @media (min-width: 640px) {
+        .modal-panel {
+          border-radius: 20px;
+        }
+      }
+
+      .modal-header {
+        padding: 16px 20px;
+        background: var(--surface-alt);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-body {
+        padding: 18px 20px;
+        overflow-y: auto;
+      }
+
+      .answer-item {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        background: #fff;
+      }
+
+      .answer-q {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .answer-v {
+        margin: 6px 0 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--navy);
+      }
+
+      .axis-banner {
+        background: var(--navy);
+        color: #fff;
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 12px;
+      }
+
+      .axis-badge {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #e8cb7d;
+      }
+
+      .axis-title {
+        margin: 4px 0 0;
+        font-family: "Cairo", "Plus Jakarta Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+
+      .ar-text {
+        font-family: "Cairo", "Plus Jakarta Sans", sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOGIN VIEW -->
+    <div id="login-view" class="login-shell">
+      <div class="login-card">
+        <div class="accent-bar">
+          <div class="accent-bar-gold"></div>
+          <div class="accent-bar-emerald"></div>
+        </div>
+        <div class="login-header">
+          <p class="eyebrow">EGYPTIAN CHINESE UNIVERSITY (ECU) · FACULTY OF ECONOMICS &amp; INTERNATIONAL TRADE</p>
+          <h1>Organizer Control Dashboard</h1>
+          <p>EGX Seminar · Mr. Omar Radwan · Sun, Dec 13, 2026 at 2:30 PM · Hall B103</p>
+        </div>
+        <div class="login-body">
+          <form id="login-form">
+            <label for="organizer-key-input" class="field-label">Organizer Access Key</label>
+            <input
+              id="organizer-key-input"
+              type="password"
+              class="input mono"
+              placeholder="Enter organizer key"
+              autocomplete="off"
+              required
+            />
+            <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+            <button id="login-submit-btn" type="submit" class="btn btn-navy" style="width: 100%; margin-top: 14px;">
+              Sign In to Dashboard
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboard-view" class="hidden">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div>
+            <h1 class="brand-title">ECU EGX Seminar — Organizer Control</h1>
+            <p class="brand-sub">Sunday, December 13, 2026 · 2:30 PM · Hall B103 · Mr. Omar Radwan</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="refresh-btn" type="button" class="btn btn-outline">Refresh Data</button>
+            <button id="logout-btn" type="button" class="btn btn-navy">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="container">
+        <div id="global-status" class="alert hidden" role="status" style="margin-top: 0; margin-bottom: 16px;"></div>
+
+        <!-- TOP 4 KPI CARDS -->
+        <section class="kpi-grid" aria-label="Seminar KPIs">
+          <div class="kpi-card">
+            <p class="kpi-label">Total Registered Students</p>
+            <p id="kpi-registered" class="kpi-value mono">0</p>
+            <p class="kpi-sub">From Students sheet</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-label">Unique Scanned Students</p>
+            <p id="kpi-scanned" class="kpi-value mono">0</p>
+            <p id="kpi-scan-events" class="kpi-sub mono">0 total scan events</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-label">Completed Questionnaire</p>
+            <p id="kpi-completed" class="kpi-value emerald mono">0</p>
+            <p id="kpi-completed-pct" class="kpi-sub mono">0% of registered</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-label">Certificate Eligible</p>
+            <p id="kpi-eligible" class="kpi-value emerald mono">0</p>
+            <p class="kpi-sub">Scanned &ge; 1 &amp; Quiz Done</p>
+          </div>
+        </section>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="nav-tabs" aria-label="Dashboard Sections">
+          <button type="button" class="tab-btn active" data-tab="analytics">Performance &amp; Analytics</button>
+          <button type="button" class="tab-btn" data-tab="students">Students &amp; Eligibility</button>
+          <button type="button" class="tab-btn" data-tab="controls">Quiz Control &amp; 10-Question Editor</button>
+          <button type="button" class="tab-btn" data-tab="sync">Power App Scan Sync</button>
+        </nav>
+
+        <!-- TAB 1: ANALYTICS & PERFORMANCE -->
+        <section id="tab-analytics">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Conversion Funnel</h2>
+                <p class="card-desc">Registered &rarr; Scanned at Entrance &rarr; Questionnaire Completed &rarr; Certificate Eligible</p>
+              </div>
+              <span id="funnel-rate" class="mono" style="font-size: 12px; font-weight: 700; color: var(--emerald);">0% of attendees eligible</span>
+            </div>
+            <div id="funnel-container"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Breakdown by Academic Level</h2>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Level</th>
+                      <th class="num-col">Reg.</th>
+                      <th class="num-col">Scanned</th>
+                      <th class="num-col">Quiz</th>
+                      <th class="num-col">Eligible</th>
+                    </tr>
+                  </thead>
+                  <tbody id="level-breakdown-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Breakdown by Major</h2>
+              </div>
+              <div class="table-wrap" style="max-height: 320px; overflow-y: auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Major</th>
+                      <th class="num-col">Reg.</th>
+                      <th class="num-col">Scanned</th>
+                      <th class="num-col">Quiz</th>
+                      <th class="num-col">Eligible</th>
+                    </tr>
+                  </thead>
+                  <tbody id="major-breakdown-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Per-Question Summary (Q1–Q10)</h2>
+                <p id="question-summary-sub" class="card-desc">Aggregated across 0 submissions</p>
+              </div>
+            </div>
+            <div id="question-analytics-grid" class="grid-2"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: STUDENTS & ELIGIBILITY -->
+        <section id="tab-students" class="hidden">
+          <div class="card">
+            <div class="toolbar">
+              <div style="flex: 1; min-width: 240px;">
+                <input
+                  id="student-search"
+                  type="text"
+                  class="input"
+                  placeholder="Search by Student ID, Full Name, or Major..."
+                />
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button id="export-eligible-btn" type="button" class="btn btn-primary">Export Eligible CSV</button>
+                <button id="export-full-btn" type="button" class="btn btn-outline">Export Full CSV</button>
+              </div>
+            </div>
+
+            <div class="toolbar" style="margin-bottom: 12px;">
+              <div class="filter-bar">
+                <button type="button" class="filter-btn active" data-filter="all">All Students</button>
+                <button type="button" class="filter-btn" data-filter="eligible">Certificate Eligible</button>
+                <button type="button" class="filter-btn" data-filter="scanned">Scanned</button>
+                <button type="button" class="filter-btn" data-filter="quiz">Quiz Completed</button>
+                <button type="button" class="filter-btn" data-filter="pending">Pending</button>
+              </div>
+              <span id="students-shown-count" class="mono" style="font-size: 12px; color: var(--muted);">0 shown</span>
+            </div>
+
+            <div class="table-wrap desktop-table-only">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Level / Major</th>
+                    <th class="num-col">Scans</th>
+                    <th>Quiz</th>
+                    <th>Eligible</th>
+                    <th class="num-col">Answers</th>
+                  </tr>
+                </thead>
+                <tbody id="students-table-body"></tbody>
+              </table>
+            </div>
+
+            <div id="students-mobile-list" class="mobile-cards"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: QUIZ CONTROL & 10-QUESTION EDITOR -->
+        <section id="tab-controls" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Questionnaire Access &amp; Schedule Control</h2>
+                <p id="quiz-state-summary" class="card-desc">Mode: AUTO · State: CLOSED</p>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <button id="btn-mode-open" type="button" class="btn btn-primary">OPEN Now</button>
+                <button id="btn-mode-closed" type="button" class="btn btn-danger">CLOSED</button>
+                <button id="btn-mode-auto" type="button" class="btn btn-navy">AUTO</button>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+              <div style="flex: 1; min-width: 240px;">
+                <label for="open-time-input" class="field-label">Scheduled Opening Time (ISO-8601 Cairo Time)</label>
+                <input id="open-time-input" type="text" class="input mono" placeholder="2026-12-13T15:30:00+02:00" />
+              </div>
+              <button id="save-open-time-btn" type="button" class="btn btn-navy">Update Opening Time</button>
+            </div>
+            <div id="quiz-control-feedback" class="alert hidden"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">10-Question Editor (Q1–Q10)</h2>
+                <p class="card-desc">Edit prompt text, response type (scale_1_5, mcq, text), and pipe-separated options (|).</p>
+              </div>
+              <button id="save-questions-btn" type="button" class="btn btn-primary">Save Questions</button>
+            </div>
+            <div id="questions-editor-list"></div>
+            <div id="questions-feedback" class="alert hidden"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: POWER APP SCAN SYNC -->
+        <section id="tab-sync" class="hidden">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Power App Attendance Scan Sync</h2>
+                <p class="card-desc">Paste Student IDs copied from the Power App Attendance Excel sheet (separated by lines, tabs, or commas).</p>
+              </div>
+            </div>
+
+            <label for="scan-ids-textarea" class="field-label">Student IDs from Power App Sheet</label>
+            <textarea
+              id="scan-ids-textarea"
+              rows="6"
+              class="textarea mono"
+              placeholder="292400772&#10;292300511&#10;292300140"
+            ></textarea>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px;">
+              <span id="scan-preview-count" class="mono" style="font-size: 13px; color: var(--muted);">0 valid Student IDs ready</span>
+              <button id="sync-scans-btn" type="button" class="btn btn-primary" disabled>Sync Scans</button>
+            </div>
+            <div id="sync-feedback" class="alert hidden"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- PER-STUDENT 10-ANSWER MODAL -->
+    <div id="answers-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-student-name">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h3 id="modal-student-name" style="margin: 0; font-size: 16px; font-weight: 800;">Student Name</h3>
+            <p id="modal-student-meta" class="mono" style="margin: 2px 0 0; font-size: 12px; color: var(--muted);"></p>
+          </div>
+          <button id="modal-close-btn" type="button" class="btn btn-outline" style="min-height: 40px; padding: 6px 12px;">Close</button>
+        </div>
+        <div id="modal-body-content" class="modal-body"></div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const GOOGLE_SCRIPT_URL =
+          "https://script.google.com/macros/s/AKfycbzNJmLck_3Eg1fepBxeullw4Ok7z8whmY3q_sotXB1ECQRxLZx4Dp7wDUU2G8KMWJ8mIw/exec";
+        const SESSION_STORAGE_KEY = "ecu_egx_organizer_key";
+
+        const QUESTIONNAIRE_AXES = [
+          {
+            id: "axis_1",
+            badge: "Section 1",
+            title: "المحور الأول: التنظيم، الفعاليات، الإعلان، واستقبال الطلاب",
+            startIndex: 0,
+            endIndex: 5
+          },
+          {
+            id: "axis_2",
+            badge: "Section 2",
+            title: "المحور الثاني: موضوع الندوة، ملاءمته للقسم العلمي، وتحقيق التوقعات",
+            startIndex: 5,
+            endIndex: 10
+          }
+        ];
+
+        const DEFAULT_QUESTIONS = [
+          { id: "Q1", text: "ما مدى وضوح الإعلان عن الندوة وسهولة خطوات التسجيل المسبق؟", type: "scale_1_5", options: "" },
+          { id: "Q2", text: "ما مدى رضاك عن استقبال الطلاب وسرعة فحص الـ QR Code وتعاون فريق التنظيم؟", type: "scale_1_5", options: "" },
+          { id: "Q3", text: "كيف تقيّم التنظيم العام للفعالية والالتزام بالجدول الزمني وتجهيز قاعة B103؟", type: "scale_1_5", options: "" },
+          { id: "Q4", text: "من أين عرفت لأول مرة عن ندوة البورصة المصرية؟", type: "mcq", options: "المركز الإعلامي للجامعة / السوشيال ميديا الرسمية|إعلانات الكلية والقسم العلمي|المنظمون أو الزملاء|مصدر آخر" },
+          { id: "Q5", text: "ما مقترحاتك لتحسين الإعلان أو استقبال الطلاب أو التنظيم اللوجستي في الفعاليات القادمة؟", type: "text", options: "" },
+          { id: "Q6", text: "ما مدى ملاءمة موضوع الندوة («دور البورصة المصرية في دعم الاقتصاد وفرص الاستثمار») لقسمك العلمي وتخصصك الدراسي (إن وجد)؟", type: "scale_1_5", options: "" },
+          { id: "Q7", text: "إلى أي مدى حققت الندوة تصوّرك وتوقعاتك المسبقة حول الموضوع؟", type: "scale_1_5", options: "" },
+          { id: "Q8", text: "كيف تقيّم وضوح وعمق الطرح والنقاش مع السيد/ عمر رضوان حول أسواق المال والاستثمار؟", type: "scale_1_5", options: "" },
+          { id: "Q9", text: "أي محور من محاور الندوة كان الأكثر إثراءً لتصورك الأكاديمي والعملي؟", type: "mcq", options: "دور البورصة في دعم الاقتصاد الوطني|دور أسواق رأس المال في النمو الاقتصادي|الفرص الاستثمارية ونشر ثقافة الاستثمار|مستقبل سوق المال المصري والتنمية الاقتصادية المستدامة" },
+          { id: "Q10", text: "ما أبرز نقطة خرجت بها من الندوة، وما الموضوعات المرتبطة التي تتمنى طرحها في ندوات قادمة؟", type: "text", options: "" }
+        ];
+
+        const state = {
+          organizerKey: "",
+          questionnaire: { open: false, mode: "AUTO", openTime: "2026-12-13T15:30:00+02:00" },
+          students: [],
+          responses: [],
+          scans: [],
+          questions: DEFAULT_QUESTIONS.map((q) => ({ ...q })),
+          enriched: [],
+          filter: "all",
+          search: "",
+          activeTab: "analytics"
+        };
+
+        // DOM Elements
+        const loginView = document.getElementById("login-view");
+        const dashboardView = document.getElementById("dashboard-view");
+        const loginForm = document.getElementById("login-form");
+        const keyInput = document.getElementById("organizer-key-input");
+        const loginError = document.getElementById("login-error");
+        const loginSubmitBtn = document.getElementById("login-submit-btn");
+        const globalStatus = document.getElementById("global-status");
+
+        const refreshBtn = document.getElementById("refresh-btn");
+        const logoutBtn = document.getElementById("logout-btn");
+
+        const studentSearchInput = document.getElementById("student-search");
+        const exportEligibleBtn = document.getElementById("export-eligible-btn");
+        const exportFullBtn = document.getElementById("export-full-btn");
+
+        const openTimeInput = document.getElementById("open-time-input");
+        const btnModeOpen = document.getElementById("btn-mode-open");
+        const btnModeClosed = document.getElementById("btn-mode-closed");
+        const btnModeAuto = document.getElementById("btn-mode-auto");
+        const saveOpenTimeBtn = document.getElementById("save-open-time-btn");
+        const quizControlFeedback = document.getElementById("quiz-control-feedback");
+
+        const saveQuestionsBtn = document.getElementById("save-questions-btn");
+        const questionsEditorList = document.getElementById("questions-editor-list");
+        const questionsFeedback = document.getElementById("questions-feedback");
+
+        const scanIdsTextarea = document.getElementById("scan-ids-textarea");
+        const scanPreviewCount = document.getElementById("scan-preview-count");
+        const syncScansBtn = document.getElementById("sync-scans-btn");
+        const syncFeedback = document.getElementById("sync-feedback");
+
+        const answersModal = document.getElementById("answers-modal");
+        const modalCloseBtn = document.getElementById("modal-close-btn");
+
+        // Helpers
+        function escapeHtml(str) {
+          return String(str == null ? "" : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function normalizeId(raw) {
+          const arabic = "٠١٢٣٤٥٦٧٨٩";
+          const eastern = "۰۱۲۳۴۵۶۷۸۹";
+          return String(raw == null ? "" : raw)
+            .trim()
+            .replace(/[\u200e\u200f\u202a-\u202e\s]/g, "")
+            .replace(/[٠-٩]/g, (d) => String(arabic.indexOf(d)))
+            .replace(/[۰-۹]/g, (d) => String(eastern.indexOf(d)))
+            .trim();
+        }
+
+        function showAlert(el, type, msg) {
+          el.className = "alert " + (type === "error" ? "alert-error" : "alert-success");
+          el.textContent = msg;
+          el.classList.remove("hidden");
+        }
+
+        function hideAlert(el) {
+          el.classList.add("hidden");
+        }
+
+        function normalizeQuestionsPayload(rawList) {
+          if (!Array.isArray(rawList) || rawList.length === 0) {
+            return DEFAULT_QUESTIONS.map((q) => ({ ...q }));
+          }
+          const out = [];
+          for (let i = 0; i < 10; i++) {
+            const src = rawList[i] || DEFAULT_QUESTIONS[i];
+            const opts = Array.isArray(src.options)
+              ? src.options.map((x) => String(x || "").trim()).filter(Boolean).join("|")
+              : String(src.options || "").trim();
+            const rawType = String(src.type || "").toLowerCase().trim();
+            const type = ["scale_1_5", "mcq", "text"].includes(rawType)
+              ? rawType
+              : opts
+              ? "mcq"
+              : "scale_1_5";
+            out.push({
+              id: String(src.id || "Q" + (i + 1)),
+              text: String(src.text || src.question || DEFAULT_QUESTIONS[i].text).trim(),
+              type,
+              options: opts
+            });
+          }
+          return out;
+        }
+
+        async function postScript(payload) {
+          const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            throw new Error("HTTP " + res.status);
+          }
+          return res.json();
+        }
+
+        async function loadDashboard(key) {
+          const cleanKey = String(key || "").trim();
+          const res = await fetch(
+            `${GOOGLE_SCRIPT_URL}?action=dashboard&key=${encodeURIComponent(cleanKey)}`,
+            { method: "GET", cache: "no-store" }
+          );
+          if (!res.ok) {
+            throw new Error("Server returned HTTP " + res.status);
+          }
+          const data = await res.json();
+          if (data.status === "unauthorized") {
+            return { unauthorized: true, message: data.message || "Invalid organizer key." };
+          }
+          if (data.status !== "success") {
+            throw new Error(data.message || "Failed to load dashboard.");
+          }
+
+          let questions = data.questions;
+          if (!Array.isArray(questions) || questions.length === 0) {
+            try {
+              const qRes = await fetch(`${GOOGLE_SCRIPT_URL}?action=questions`, {
+                method: "GET",
+                cache: "no-store"
+              });
+              if (qRes.ok) {
+                const qJson = await qRes.json();
+                questions = qJson.questions || qJson;
+              }
+            } catch (_) {
+              questions = null;
+            }
+          }
+
+          state.organizerKey = cleanKey;
+          state.questionnaire = data.questionnaire || state.questionnaire;
+          state.students = (Array.isArray(data.students) ? data.students : []).map((s) => ({
+            studentId: normalizeId(s.studentId ?? s.StudentID),
+            fullName: String(s.fullName ?? s["Full Name"] ?? "").trim(),
+            email: String(s.email ?? s["University Email"] ?? "").trim(),
+            level: String(s.level ?? s.Level ?? "-").trim() || "-",
+            major: String(s.major ?? s.Major ?? "Unspecified").trim() || "Unspecified"
+          })).filter((s) => s.studentId);
+
+          state.responses = (Array.isArray(data.responses) ? data.responses : []).map((r) => {
+            const answers = Array.isArray(r.answers)
+              ? r.answers.map((a) => String(a ?? "").trim())
+              : Array.from({ length: 10 }, (_, idx) => String(r["q" + (idx + 1)] ?? r["Q" + (idx + 1)] ?? "").trim());
+            return {
+              timestamp: String(r.timestamp ?? r.Timestamp ?? "").trim(),
+              studentId: normalizeId(r.studentId ?? r.StudentID),
+              fullName: String(r.fullName ?? r["Full Name"] ?? "").trim(),
+              answers: answers.slice(0, 10)
+            };
+          }).filter((r) => r.studentId);
+
+          state.scans = (Array.isArray(data.scans) ? data.scans : []).map((sc) => ({
+            studentId: normalizeId(sc.studentId ?? sc.StudentID),
+            scanTimestamp: String(sc.scanTimestamp ?? sc.ScanTimestamp ?? "").trim(),
+            source: String(sc.source ?? sc.Source ?? "PowerApp").trim()
+          })).filter((sc) => sc.studentId);
+
+          state.questions = normalizeQuestionsPayload(questions);
+          computeEnrichedStudents();
+          return { unauthorized: false };
+        }
+
+        function computeEnrichedStudents() {
+          const scanMap = new Map();
+          for (const sc of state.scans) {
+            const prev = scanMap.get(sc.studentId);
+            if (!prev) {
+              scanMap.set(sc.studentId, { count: 1, firstTime: sc.scanTimestamp });
+            } else {
+              prev.count += 1;
+            }
+          }
+
+          const respMap = new Map();
+          for (const r of state.responses) {
+            respMap.set(r.studentId, r);
+          }
+
+          state.enriched = state.students.map((s) => {
+            const sc = scanMap.get(s.studentId);
+            const resp = respMap.get(s.studentId) || null;
+            const scanCount = sc ? sc.count : 0;
+            const quizCompleted = Boolean(resp);
+            return {
+              ...s,
+              scanCount,
+              firstScanTime: sc ? sc.firstTime : "",
+              quizCompleted,
+              eligible: scanCount >= 1 && quizCompleted,
+              response: resp
+            };
+          });
+        }
+
+        // Rendering Functions
+        function renderAll() {
+          renderKPIs();
+          renderAnalytics();
+          renderStudents();
+          renderQuizControl();
+          renderQuestionsEditor();
+        }
+
+        function renderKPIs() {
+          const totalReg = state.enriched.length;
+          const uniqueScanned = state.enriched.filter((s) => s.scanCount >= 1).length;
+          const totalCompleted = state.enriched.filter((s) => s.quizCompleted).length;
+          const totalEligible = state.enriched.filter((s) => s.eligible).length;
+          const pctCompleted = totalReg > 0 ? Math.round((totalCompleted / totalReg) * 100) : 0;
+
+          document.getElementById("kpi-registered").textContent = String(totalReg);
+          document.getElementById("kpi-scanned").textContent = String(uniqueScanned);
+          document.getElementById("kpi-scan-events").textContent =
+            state.scans.length + " total scan event" + (state.scans.length === 1 ? "" : "s");
+          document.getElementById("kpi-completed").textContent = String(totalCompleted);
+          document.getElementById("kpi-completed-pct").textContent = pctCompleted + "% of registered";
+          document.getElementById("kpi-eligible").textContent = String(totalEligible);
+        }
+
+        function renderAnalytics() {
+          const totalReg = state.enriched.length;
+          const scanned = state.enriched.filter((s) => s.scanCount >= 1).length;
+          const quiz = state.enriched.filter((s) => s.quizCompleted).length;
+          const eligible = state.enriched.filter((s) => s.eligible).length;
+
+          const attendeeEligiblePct = scanned > 0 ? Math.round((eligible / scanned) * 100) : 0;
+          document.getElementById("funnel-rate").textContent =
+            attendeeEligiblePct + "% of attendees eligible";
+
+          const steps = [
+            { label: "Registered Students", count: totalReg, color: "#0A2540" },
+            { label: "Scanned at Entrance (>= 1 scan)", count: scanned, color: "#1D4E89" },
+            { label: "Questionnaire Completed", count: quiz, color: "#0D5C46" },
+            { label: "Certificate Eligible (Scanned + Quiz)", count: eligible, color: "#C9A23F" }
+          ];
+
+          document.getElementById("funnel-container").innerHTML = steps
+            .map((st) => {
+              const pct = totalReg > 0 ? Math.round((st.count / totalReg) * 100) : 0;
+              return `
+                <div class="progress-row">
+                  <div class="progress-meta">
+                    <span style="font-weight: 700;">${escapeHtml(st.label)}</span>
+                    <span class="mono" style="font-weight: 700;">${st.count} <span style="color: var(--muted); font-weight: 500;">(${pct}%)</span></span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: ${pct}%; background: ${st.color};"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          // Level Breakdown
+          const levelMap = new Map();
+          for (const s of state.enriched) {
+            const label = s.level && s.level !== "-" ? "Level " + s.level : "Unspecified";
+            const b = levelMap.get(label) || { label, reg: 0, sc: 0, q: 0, el: 0 };
+            b.reg++;
+            if (s.scanCount >= 1) b.sc++;
+            if (s.quizCompleted) b.q++;
+            if (s.eligible) b.el++;
+            levelMap.set(label, b);
+          }
+          const levelRows = Array.from(levelMap.values()).sort((a, b) => a.label.localeCompare(b.label));
+          document.getElementById("level-breakdown-body").innerHTML = levelRows
+            .map(
+              (r) => `
+              <tr>
+                <td style="font-weight: 700;">${escapeHtml(r.label)}</td>
+                <td class="num-col mono">${r.reg}</td>
+                <td class="num-col mono">${r.sc}</td>
+                <td class="num-col mono" style="color: var(--emerald);">${r.q}</td>
+                <td class="num-col mono" style="color: var(--emerald); font-weight: 700;">${r.el}</td>
+              </tr>
+            `
+            )
+            .join("");
+
+          // Major Breakdown
+          const majorMap = new Map();
+          for (const s of state.enriched) {
+            const clean = (s.major || "Unspecified").trim().toLowerCase().replace(/\s+/g, " ");
+            const label = clean.charAt(0).toUpperCase() + clean.slice(1);
+            const b = majorMap.get(label) || { label, reg: 0, sc: 0, q: 0, el: 0 };
+            b.reg++;
+            if (s.scanCount >= 1) b.sc++;
+            if (s.quizCompleted) b.q++;
+            if (s.eligible) b.el++;
+            majorMap.set(label, b);
+          }
+          const majorRows = Array.from(majorMap.values()).sort((a, b) => b.reg - a.reg);
+          document.getElementById("major-breakdown-body").innerHTML = majorRows
+            .map(
+              (r) => `
+              <tr>
+                <td style="font-weight: 700;">${escapeHtml(r.label)}</td>
+                <td class="num-col mono">${r.reg}</td>
+                <td class="num-col mono">${r.sc}</td>
+                <td class="num-col mono" style="color: var(--emerald);">${r.q}</td>
+                <td class="num-col mono" style="color: var(--emerald); font-weight: 700;">${r.el}</td>
+              </tr>
+            `
+            )
+            .join("");
+
+          // Question Performance
+          document.getElementById("question-summary-sub").textContent =
+            "Aggregated across " +
+            state.responses.length +
+            " completed submission" +
+            (state.responses.length === 1 ? "" : "s");
+
+          document.getElementById("question-analytics-grid").innerHTML = state.questions
+            .map((q, idx) => {
+              const vals = state.responses
+                .map((r) => String(r.answers[idx] || "").trim())
+                .filter(Boolean);
+
+              if (q.type === "scale_1_5") {
+                const nums = vals.map(Number).filter((n) => !isNaN(n) && n >= 1 && n <= 5);
+                const avg = nums.length > 0 ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2) : "0.00";
+                const bars = [5, 4, 3, 2, 1]
+                  .map((score) => {
+                    const cnt = nums.filter((n) => n === score).length;
+                    const pct = nums.length > 0 ? Math.round((cnt / nums.length) * 100) : 0;
+                    return `
+                      <div style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:5px;">
+                        <span class="mono" style="width:14px; font-weight:700;">${score}</span>
+                        <div class="progress-track" style="height:8px; flex:1;"><div class="progress-fill" style="width:${pct}%; background:var(--emerald);"></div></div>
+                        <span class="mono" style="width:62px; text-align:right; color:var(--muted);">${cnt} (${pct}%)</span>
+                      </div>
+                    `;
+                  })
+                  .join("");
+
+                return `
+                  <div class="q-box" style="margin-bottom:0;">
+                    <div style="display:flex; justify-content:space-between; gap:8px;">
+                      <span style="font-size:11px; font-weight:800; color:var(--emerald); text-transform:uppercase;">Q${idx + 1} · Scale 1–5</span>
+                      <span class="mono" style="font-size:13px; font-weight:800;">${avg} / 5.00</span>
+                    </div>
+                    <p dir="rtl" class="ar-text" style="margin:6px 0 12px; font-size:13px; font-weight:700; text-align:right; line-height:1.6;">${escapeHtml(q.text)}</p>
+                    ${bars}
+                  </div>
+                `;
+              }
+
+              if (q.type === "mcq") {
+                const counts = new Map();
+                const opts = String(q.options || "").split("|").map((o) => o.trim()).filter(Boolean);
+                for (const opt of opts) counts.set(opt, 0);
+                for (const v of vals) counts.set(v, (counts.get(v) || 0) + 1);
+
+                const rows = Array.from(counts.entries())
+                  .map(([opt, cnt]) => {
+                    const pct = vals.length > 0 ? Math.round((cnt / vals.length) * 100) : 0;
+                    return `
+                      <div style="margin-bottom:8px; font-size:12px;">
+                        <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:3px;">
+                          <span dir="rtl" class="ar-text" style="text-align:right;">${escapeHtml(opt)}</span>
+                          <span class="mono" style="font-weight:700; flex-shrink:0;">${cnt} (${pct}%)</span>
+                        </div>
+                        <div class="progress-track" style="height:8px;"><div class="progress-fill" style="width:${pct}%; background:var(--navy);"></div></div>
+                      </div>
+                    `;
+                  })
+                  .join("");
+
+                return `
+                  <div class="q-box" style="margin-bottom:0;">
+                    <div style="display:flex; justify-content:space-between; gap:8px;">
+                      <span style="font-size:11px; font-weight:800; color:var(--navy); text-transform:uppercase;">Q${idx + 1} · MCQ</span>
+                      <span class="mono" style="font-size:12px; color:var(--muted);">${vals.length} responses</span>
+                    </div>
+                    <p dir="rtl" class="ar-text" style="margin:6px 0 12px; font-size:13px; font-weight:700; text-align:right; line-height:1.6;">${escapeHtml(q.text)}</p>
+                    ${rows}
+                  </div>
+                `;
+              }
+
+              const itemsHtml =
+                vals.length === 0
+                  ? `<p style="font-size:12px; color:var(--muted); margin:0;">No open-text responses yet.</p>`
+                  : `<ul class="text-list">${vals.map((v) => `<li dir="auto" class="ar-text">${escapeHtml(v)}</li>`).join("")}</ul>`;
+
+              return `
+                <div class="q-box" style="margin-bottom:0; grid-column: 1 / -1;">
+                  <div style="display:flex; justify-content:space-between; gap:8px;">
+                    <span style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Q${idx + 1} · Open Text</span>
+                    <span class="mono" style="font-size:12px; color:var(--muted);">${vals.length} responses</span>
+                  </div>
+                  <p dir="rtl" class="ar-text" style="margin:6px 0 10px; font-size:13px; font-weight:700; text-align:right; line-height:1.6;">${escapeHtml(q.text)}</p>
+                  ${itemsHtml}
+                </div>
+              `;
+            })
+            .join("");
+        }
+
+        function getFilteredStudents() {
+          const q = state.search.trim().toLowerCase();
+          return state.enriched.filter((s) => {
+            if (state.filter === "eligible" && !s.eligible) return false;
+            if (state.filter === "scanned" && s.scanCount === 0) return false;
+            if (state.filter === "quiz" && !s.quizCompleted) return false;
+            if (state.filter === "pending" && (s.scanCount > 0 || s.quizCompleted)) return false;
+            if (!q) return true;
+            return (
+              s.studentId.toLowerCase().includes(q) ||
+              s.fullName.toLowerCase().includes(q) ||
+              s.major.toLowerCase().includes(q)
+            );
+          });
+        }
+
+        function renderStudents() {
+          const list = getFilteredStudents();
+          document.getElementById("students-shown-count").textContent = list.length + " shown";
+
+          const tbody = document.getElementById("students-table-body");
+          const mobileList = document.getElementById("students-mobile-list");
+
+          if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--muted);">No students match the current filter.</td></tr>`;
+            mobileList.innerHTML = `<div class="mobile-student-card" style="text-align:center; color:var(--muted);">No students match the current filter.</div>`;
+            return;
+          }
+
+          tbody.innerHTML = list
+            .map(
+              (s) => `
+              <tr>
+                <td class="mono" style="font-weight:700;">${escapeHtml(s.studentId)}</td>
+                <td style="font-weight:600;">${escapeHtml(s.fullName)}</td>
+                <td style="font-size:12px; color:var(--muted);">L${escapeHtml(s.level)} · ${escapeHtml(s.major)}</td>
+                <td class="num-col mono" style="font-weight:700;">${s.scanCount}</td>
+                <td class="${s.quizCompleted ? "status-yes" : "status-no"}">${s.quizCompleted ? "Completed" : "Pending"}</td>
+                <td class="${s.eligible ? "status-yes" : "status-no"}">${s.eligible ? "Eligible" : "No"}</td>
+                <td class="num-col">
+                  <button type="button" class="btn btn-outline view-answers-btn" data-id="${escapeHtml(s.studentId)}" style="min-height:34px; padding:4px 10px; font-size:12px;">
+                    View Answers
+                  </button>
+                </td>
+              </tr>
+            `
+            )
+            .join("");
+
+          mobileList.innerHTML = list
+            .map(
+              (s) => `
+              <div class="mobile-student-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <div>
+                    <div style="font-weight:700; font-size:14px;">${escapeHtml(s.fullName)}</div>
+                    <div class="mono" style="font-size:12px; color:var(--emerald); font-weight:700; margin-top:2px;">${escapeHtml(s.studentId)} · L${escapeHtml(s.level)} · ${escapeHtml(s.major)}</div>
+                  </div>
+                  <button type="button" class="btn btn-outline view-answers-btn" data-id="${escapeHtml(s.studentId)}" style="min-height:36px; padding:4px 10px; font-size:12px;">Answers</button>
+                </div>
+                <div style="display:flex; gap:12px; font-size:12px; color:var(--muted); margin-top:10px; padding-top:8px; border-top:1px solid #f1f5f9;">
+                  <span>Scans: <strong class="mono" style="color:var(--navy);">${s.scanCount}</strong></span>
+                  <span>Quiz: <strong class="${s.quizCompleted ? "status-yes" : "status-no"}">${s.quizCompleted ? "Done" : "No"}</strong></span>
+                  <span>Eligible: <strong class="${s.eligible ? "status-yes" : "status-no"}">${s.eligible ? "Yes" : "No"}</strong></span>
+                </div>
+              </div>
+            `
+            )
+            .join("");
+        }
+
+        function renderQuizControl() {
+          const q = state.questionnaire;
+          document.getElementById("quiz-state-summary").textContent =
+            "Mode: " + String(q.mode || "AUTO") + " · Effective State: " + (q.open ? "OPEN" : "CLOSED");
+          openTimeInput.value = q.openTime || "2026-12-13T15:30:00+02:00";
+        }
+
+        function renderQuestionsEditor() {
+          questionsEditorList.innerHTML = QUESTIONNAIRE_AXES.map((axis) => {
+            const slice = state.questions.slice(axis.startIndex, axis.endIndex);
+            const itemsHtml = slice
+              .map((q, localIdx) => {
+                const idx = axis.startIndex + localIdx;
+                return `
+                  <div class="q-box">
+                    <div class="q-box-grid">
+                      <div>
+                        <label class="field-label" for="qe-text-${idx}">Question ${idx + 1} Text</label>
+                        <input id="qe-text-${idx}" type="text" dir="auto" class="input qe-text ar-text" data-idx="${idx}" value="${escapeHtml(q.text)}" />
+                      </div>
+                      <div>
+                        <label class="field-label" for="qe-type-${idx}">Type</label>
+                        <select id="qe-type-${idx}" class="select qe-type" data-idx="${idx}">
+                          <option value="scale_1_5" ${q.type === "scale_1_5" ? "selected" : ""}>scale_1_5</option>
+                          <option value="mcq" ${q.type === "mcq" ? "selected" : ""}>mcq</option>
+                          <option value="text" ${q.type === "text" ? "selected" : ""}>text</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="qe-opts-wrap ${q.type === "mcq" ? "" : "hidden"}" data-idx="${idx}" style="margin-top:10px;">
+                      <label class="field-label" for="qe-opts-${idx}">MCQ Options (pipe-separated with |)</label>
+                      <input id="qe-opts-${idx}" type="text" dir="auto" class="input qe-opts ar-text" data-idx="${idx}" value="${escapeHtml(q.options)}" placeholder="Option 1|Option 2|Option 3" />
+                    </div>
+                  </div>
+                `;
+              })
+              .join("");
+
+            return `
+              <div style="margin-bottom:20px;">
+                <div class="axis-banner">
+                  <p class="axis-badge">${escapeHtml(axis.badge)}</p>
+                  <h3 dir="rtl" class="axis-title" style="text-align:right;">${escapeHtml(axis.title)}</h3>
+                </div>
+                ${itemsHtml}
+              </div>
+            `;
+          }).join("");
+        }
+
+        function openAnswersModal(studentId) {
+          const s = state.enriched.find((x) => x.studentId === studentId);
+          if (!s) return;
+
+          document.getElementById("modal-student-name").textContent = s.fullName;
+          document.getElementById("modal-student-meta").textContent =
+            `${s.studentId} · Level ${s.level} · ${s.major} · Scans: ${s.scanCount} · ${s.eligible ? "Eligible" : "Not Eligible"}`;
+
+          const body = document.getElementById("modal-body-content");
+          if (!s.response) {
+            body.innerHTML = `<div class="answer-item" style="text-align:center; color:var(--muted);">This student has not submitted the 10-question seminar evaluation yet.</div>`;
+          } else {
+            const header = `<p class="mono" style="font-size:12px; color:var(--muted); margin:0 0 12px;">Submitted at: ${escapeHtml(s.response.timestamp || "Recorded")}</p>`;
+            const axesHtml = QUESTIONNAIRE_AXES.map((axis) => {
+              const items = Array.from({ length: axis.endIndex - axis.startIndex }, (_, localIdx) => {
+                const idx = axis.startIndex + localIdx;
+                const q = state.questions[idx];
+                const ans = s.response.answers[idx] || "—";
+                return `
+                  <div class="answer-item">
+                    <p dir="rtl" class="answer-q ar-text" style="text-align:right; line-height:1.5;">
+                      <span dir="ltr" class="mono" style="color:var(--emerald); margin-left:6px;">Q${idx + 1}:</span>
+                      ${escapeHtml(q ? q.text : "Question " + (idx + 1))}
+                    </p>
+                    <p dir="auto" class="answer-v ar-text">${escapeHtml(ans)}</p>
+                  </div>
+                `;
+              }).join("");
+
+              return `
+                <div style="margin-bottom:16px;">
+                  <div class="axis-banner" style="padding:10px 14px; margin-bottom:10px;">
+                    <p class="axis-badge">${escapeHtml(axis.badge)}</p>
+                    <p dir="rtl" class="axis-title" style="font-size:13px; text-align:right;">${escapeHtml(axis.title)}</p>
+                  </div>
+                  ${items}
+                </div>
+              `;
+            }).join("");
+            body.innerHTML = header + axesHtml;
+          }
+
+          answersModal.classList.remove("hidden");
+        }
+
+        function exportCsv(onlyEligible) {
+          const target = onlyEligible ? state.enriched.filter((s) => s.eligible) : state.enriched;
+          const headers = [
+            "StudentID",
+            "Full Name",
+            "University Email",
+            "Level",
+            "Major",
+            "Scan Count",
+            "First Scan Time",
+            "Questionnaire Completed",
+            "Certificate Eligible",
+            "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10"
+          ];
+          const esc = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+          const rows = [headers.map(esc).join(",")];
+
+          for (const s of target) {
+            const qCols = Array.from({ length: 10 }, (_, i) => (s.response ? s.response.answers[i] || "" : ""));
+            rows.push(
+              [
+                s.studentId,
+                s.fullName,
+                s.email,
+                s.level,
+                s.major,
+                String(s.scanCount),
+                s.firstScanTime,
+                s.quizCompleted ? "Yes" : "No",
+                s.eligible ? "Yes" : "No",
+                ...qCols
+              ]
+                .map(esc)
+                .join(",")
+            );
+          }
+
+          const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = onlyEligible ? "ECU-EGX-Eligible-Students.csv" : "ECU-EGX-Full-Report.csv";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function parseScanIds(rawText) {
+          if (!rawText.trim()) return [];
+          return rawText
+            .split(/[\r\n,\t;\s]+/)
+            .map(normalizeId)
+            .filter((t) => t.length >= 4 && !/^(studentid|student_id|id)$/i.test(t));
+        }
+
+        // Event Listeners
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          hideAlert(loginError);
+          const entered = keyInput.value.trim();
+          if (!entered) {
+            showAlert(loginError, "error", "Please enter your organizer access key.");
+            return;
+          }
+          loginSubmitBtn.disabled = true;
+          loginSubmitBtn.textContent = "Verifying...";
+          try {
+            const res = await loadDashboard(entered);
+            if (res.unauthorized) {
+              showAlert(loginError, "error", res.message || "Invalid organizer access key.");
+              return;
+            }
+            sessionStorage.setItem(SESSION_STORAGE_KEY, entered);
+            loginView.classList.add("hidden");
+            dashboardView.classList.remove("hidden");
+            renderAll();
+          } catch (err) {
+            showAlert(loginError, "error", err.message || "Unable to connect to Google Apps Script.");
+          } finally {
+            loginSubmitBtn.disabled = false;
+            loginSubmitBtn.textContent = "Sign In to Dashboard";
+          }
+        });
+
+        refreshBtn.addEventListener("click", async () => {
+          hideAlert(globalStatus);
+          refreshBtn.disabled = true;
+          refreshBtn.textContent = "Refreshing...";
+          try {
+            const res = await loadDashboard(state.organizerKey);
+            if (res.unauthorized) {
+              logoutBtn.click();
+              return;
+            }
+            renderAll();
+            showAlert(globalStatus, "success", "Dashboard data refreshed from Google Sheets.");
+            setTimeout(() => hideAlert(globalStatus), 3000);
+          } catch (err) {
+            showAlert(globalStatus, "error", err.message || "Failed to refresh data.");
+          } finally {
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = "Refresh Data";
+          }
+        });
+
+        logoutBtn.addEventListener("click", () => {
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
+          state.organizerKey = "";
+          keyInput.value = "";
+          dashboardView.classList.add("hidden");
+          loginView.classList.remove("hidden");
+        });
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.getAttribute("data-tab");
+            state.activeTab = tab;
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            ["analytics", "students", "controls", "sync"].forEach((name) => {
+              document.getElementById("tab-" + name).classList.toggle("hidden", name !== tab);
+            });
+          });
+        });
+
+        studentSearchInput.addEventListener("input", () => {
+          state.search = studentSearchInput.value;
+          renderStudents();
+        });
+
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.filter = btn.getAttribute("data-filter");
+            document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            renderStudents();
+          });
+        });
+
+        document.addEventListener("click", (e) => {
+          const btn = e.target.closest(".view-answers-btn");
+          if (btn) {
+            openAnswersModal(btn.getAttribute("data-id"));
+          }
+        });
+
+        modalCloseBtn.addEventListener("click", () => answersModal.classList.add("hidden"));
+        answersModal.addEventListener("click", (e) => {
+          if (e.target === answersModal) answersModal.classList.add("hidden");
+        });
+
+        exportEligibleBtn.addEventListener("click", () => exportCsv(true));
+        exportFullBtn.addEventListener("click", () => exportCsv(false));
+
+        async function handleQuizControl(payload) {
+          hideAlert(quizControlFeedback);
+          [btnModeOpen, btnModeClosed, btnModeAuto, saveOpenTimeBtn].forEach((b) => (b.disabled = true));
+          try {
+            const res = await postScript({
+              action: "set_quiz_control",
+              organizerKey: state.organizerKey,
+              ...payload
+            });
+            if (res.status !== "success") {
+              throw new Error(res.message || "Update failed.");
+            }
+            await loadDashboard(state.organizerKey);
+            renderAll();
+            showAlert(quizControlFeedback, "success", "Questionnaire settings updated.");
+          } catch (err) {
+            showAlert(quizControlFeedback, "error", err.message || "Unable to update questionnaire settings.");
+          } finally {
+            [btnModeOpen, btnModeClosed, btnModeAuto, saveOpenTimeBtn].forEach((b) => (b.disabled = false));
+          }
+        }
+
+        btnModeOpen.addEventListener("click", () => handleQuizControl({ quizStatus: "OPEN" }));
+        btnModeClosed.addEventListener("click", () => handleQuizControl({ quizStatus: "CLOSED" }));
+        btnModeAuto.addEventListener("click", () =>
+          handleQuizControl({ quizStatus: "AUTO", openTime: openTimeInput.value.trim() })
+        );
+        saveOpenTimeBtn.addEventListener("click", () =>
+          handleQuizControl({ openTime: openTimeInput.value.trim() })
+        );
+
+        questionsEditorList.addEventListener("change", (e) => {
+          if (e.target.classList.contains("qe-type")) {
+            const idx = Number(e.target.getAttribute("data-idx"));
+            const optsWrap = questionsEditorList.querySelector(`.qe-opts-wrap[data-idx="${idx}"]`);
+            if (optsWrap) {
+              optsWrap.classList.toggle("hidden", e.target.value !== "mcq");
+            }
+          }
+        });
+
+        saveQuestionsBtn.addEventListener("click", async () => {
+          hideAlert(questionsFeedback);
+          const updated = state.questions.map((q, idx) => {
+            const textEl = questionsEditorList.querySelector(`.qe-text[data-idx="${idx}"]`);
+            const typeEl = questionsEditorList.querySelector(`.qe-type[data-idx="${idx}"]`);
+            const optsEl = questionsEditorList.querySelector(`.qe-opts[data-idx="${idx}"]`);
+            const type = typeEl ? typeEl.value : q.type;
+            return {
+              id: q.id || "Q" + (idx + 1),
+              text: textEl ? textEl.value.trim() : q.text,
+              type,
+              options: type === "mcq" && optsEl ? optsEl.value.trim() : ""
+            };
+          });
+
+          saveQuestionsBtn.disabled = true;
+          saveQuestionsBtn.textContent = "Saving...";
+          try {
+            const res = await postScript({
+              action: "save_questions",
+              organizerKey: state.organizerKey,
+              questions: updated
+            });
+            if (res.status !== "success") {
+              throw new Error(res.message || "Failed to save questions.");
+            }
+            await loadDashboard(state.organizerKey);
+            renderAll();
+            showAlert(questionsFeedback, "success", "All 10 questions saved successfully.");
+          } catch (err) {
+            showAlert(questionsFeedback, "error", err.message || "Unable to save questions.");
+          } finally {
+            saveQuestionsBtn.disabled = false;
+            saveQuestionsBtn.textContent = "Save Questions";
+          }
+        });
+
+        scanIdsTextarea.addEventListener("input", () => {
+          const ids = parseScanIds(scanIdsTextarea.value);
+          scanPreviewCount.textContent = ids.length + " valid Student ID" + (ids.length === 1 ? "" : "s") + " ready";
+          syncScansBtn.disabled = ids.length === 0;
+        });
+
+        syncScansBtn.addEventListener("click", async () => {
+          hideAlert(syncFeedback);
+          const ids = parseScanIds(scanIdsTextarea.value);
+          if (ids.length === 0) return;
+          syncScansBtn.disabled = true;
+          syncScansBtn.textContent = "Syncing...";
+          try {
+            const res = await postScript({
+              action: "sync_scans",
+              organizerKey: state.organizerKey,
+              studentIds: ids,
+              source: "PowerApp"
+            });
+            if (res.status !== "success") {
+              throw new Error(res.message || "Failed to sync attendance scans.");
+            }
+            scanIdsTextarea.value = "";
+            scanPreviewCount.textContent = "0 valid Student IDs ready";
+            await loadDashboard(state.organizerKey);
+            renderAll();
+            showAlert(
+              syncFeedback,
+              "success",
+              "Synced " + (res.addedCount != null ? res.addedCount : ids.length) + " scan record(s)."
+            );
+          } catch (err) {
+            showAlert(syncFeedback, "error", err.message || "Unable to sync scans.");
+          } finally {
+            syncScansBtn.textContent = "Sync Scans";
+            syncScansBtn.disabled = parseScanIds(scanIdsTextarea.value).length === 0;
+          }
+        });
+
+        // Boot from sessionStorage if already authenticated
+        (async function init() {
+          const savedKey = sessionStorage.getItem(SESSION_STORAGE_KEY);
+          if (!savedKey) {
+            return;
+          }
+          try {
+            const res = await loadDashboard(savedKey);
+            if (!res.unauthorized) {
+              loginView.classList.add("hidden");
+              dashboardView.classList.remove("hidden");
+              renderAll();
+            } else {
+              sessionStorage.removeItem(SESSION_STORAGE_KEY);
+            }
+          } catch (_) {
+            sessionStorage.removeItem(SESSION_STORAGE_KEY);
+          }
+        })();
+      })();
+    </script>
+  </body>
+</html>
